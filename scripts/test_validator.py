@@ -73,8 +73,14 @@ def add_duplicate_mode(text: str) -> str:
 
 
 def add_top_level_field(text: str, key: str, value: str) -> str:
+    comments = {
+        "allow-lan": "# 不向局域网其他设备开放本机代理端口",
+        "redir-port": "# 备用 REDIRECT 透明代理入口，仅 TCP",
+        "tproxy-port": "# 备用 TProxy 透明代理入口，可处理 TCP/UDP",
+    }
     anchor = "mode: rule                                                # 使用规则模式；DIRECT / PROXY 由下方 rules 与策略组决定\n"
-    return replace_once(text, anchor, f"{key}: {value}\n" + anchor)
+    line = f"{key}: {value:<58}{comments[key]}\n"
+    return replace_once(text, anchor, line + anchor)
 
 
 def add_protocol_override(text: str) -> str:
