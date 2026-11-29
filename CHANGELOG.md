@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.2
+
+- Mihomo TUN 栈从 `mixed` 调整为官方建议的 `mips`；显式固定 `congestion-controller: cubic`。该参数仅对 MIPS 栈生效，CUBIC 与核心默认值保持一致。
+- 同步更新主配置、TUN 策略校验、回归测试、README 与 Mihomo 设计说明；继续以 Mihomo v1.19.33 作为 CI 核心版本。
+
 ## V5.1
 
 - CI 内核升级至 Mihomo v1.19.33，与当前使用版本对齐；保留现有 Mihomo 配置文件及其 `strict-route: true`、`dns-mode: hijack`。

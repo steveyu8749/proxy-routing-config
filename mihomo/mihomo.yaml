@@ -83,7 +83,8 @@ sniffer:                                                  # 域名嗅探配置
 # 公共模板有意不设置 strict-route：它加强的是系统路由接管/防泄漏，不是规则匹配；Windows 下还可能影响 VirtualBox 等多宿主网络。
 tun:                                                      # TUN 系统级接管配置
   enable: true                                            # 启用当前模块
-  stack: mixed                                            # 使用 mixed 网络栈，兼顾性能与兼容性
+  stack: mips                                             # 使用 Mihomo 自研 IP 协议栈；无兼容问题时优先使用
+  congestion-controller: cubic                            # MIPS 栈 TCP 拥塞控制算法；显式固定为 CUBIC
   auto-route: true                                        # 自动配置系统路由，将流量导入 TUN
   strict-route: true                                      # 启用严格路由规则
   dns-mode: hijack                                        # 启用 DNS 劫持，如关闭只需注释即可切换为auto

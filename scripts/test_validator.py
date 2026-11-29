@@ -200,6 +200,30 @@ TEST_CASES: list[tuple[str, str, Callable[[str], str], str]] = [
         "tun contains an unexpected key: dns-mdoe",
     ),
     (
+        "legacy mixed TUN stack",
+        "mihomo/mihomo.yaml",
+        lambda text: set_tun_field(text, "stack", "mixed"),
+        "tun.stack must be 'mips'",
+    ),
+    (
+        "unsupported congestion controller",
+        "mihomo/mihomo.yaml",
+        lambda text: set_tun_field(text, "congestion-controller", "foo"),
+        "tun.congestion-controller must be one of",
+    ),
+    (
+        "alternative congestion controller",
+        "mihomo/mihomo.yaml",
+        lambda text: set_tun_field(text, "congestion-controller", "bbr3"),
+        "tun.congestion-controller must be 'cubic'",
+    ),
+    (
+        "missing congestion controller",
+        "mihomo/mihomo.yaml",
+        lambda text: set_tun_field(text, "congestion-controller", None),
+        "tun is missing required key: congestion-controller",
+    ),
+    (
         "eager provider health checks",
         "mihomo/mihomo.yaml",
         disable_lazy_health_check,

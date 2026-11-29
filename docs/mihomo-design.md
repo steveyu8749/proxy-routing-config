@@ -2,7 +2,7 @@
 
 ## 目标与优先级
 
-Mihomo V5.1 面向手机与电脑本机运行 Mihomo 的场景。V5.1 的项目层变化集中在修正与补充 Shadowrocket；本文件描述的 Mihomo 流量语义保持不变。设计优先级依次是：
+Mihomo V5.2 面向手机与电脑本机运行 Mihomo 的场景。V5.1 的项目层变化集中在修正与补充 Shadowrocket；本文件描述的 Mihomo 流量语义保持不变。设计优先级依次是：
 
 1. 分流语义正确；
 2. 手机与电脑行为尽量一致；
@@ -42,13 +42,14 @@ flowchart TD
 
 ## 核心版本
 
-当前配置与 CI 对齐 Mihomo Core v1.19.33，包含该版本支持的 TUN `dns-mode` 参数，并保留 Fake-IP TUN 下 DIRECT TCP / UDP 的 `direct-nameserver` 重解析行为。使用更旧核心时不能仅凭配置加载成功判断新字段生效。
+当前配置与 CI 对齐 Mihomo Core v1.19.33，包含该版本支持的 MIPS TUN 栈、`congestion-controller` 与 `dns-mode` 参数，并保留 Fake-IP TUN 下 DIRECT TCP / UDP 的 `direct-nameserver` 重解析行为。使用更旧核心时不能仅凭配置加载成功判断新字段生效。
 
 ## TUN 与本机边界
 
 TUN 作为手机和电脑的共同基线：
 
-- `stack: mixed`；
+- `stack: mips`，使用 Mihomo 自研 IP 协议栈；官方建议在没有兼容性问题时优先使用；
+- `congestion-controller: cubic`，显式固定 MIPS 栈的 TCP 拥塞控制算法；仅 MIPS 栈生效，且 CUBIC 也是核心默认值；
 - 劫持 TCP / UDP 53 端口 DNS；
 - `auto-route: true`；
 - `auto-detect-interface: true`；

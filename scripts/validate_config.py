@@ -12,7 +12,7 @@ from yaml.nodes import MappingNode
 from yaml.resolver import BaseResolver
 
 
-TEMPLATE_VERSION = "V5.1"
+TEMPLATE_VERSION = "V5.2"
 PLACEHOLDER_UUID = "00000000-0000-4000-8000-000000000000"
 DEFAULT_PROXY = "🚀 默认代理"
 HARD_DIRECT = "直连"
@@ -998,6 +998,7 @@ def validate_tun(tun: dict[str, Any], errors: list[str]) -> None:
     expected_keys = {
         "enable",
         "stack",
+        "congestion-controller",
         "dns-hijack",
         "auto-route",
         "auto-detect-interface",
@@ -1011,14 +1012,17 @@ def validate_tun(tun: dict[str, Any], errors: list[str]) -> None:
 
     if "strict-route" in tun and not isinstance(tun["strict-route"], bool):
         fail(errors, "tun.strict-route must be a boolean")
-    # Mihomo v1.19.33 listener/sing_tun/server.go accepts these modes.
-    # An omitted/empty mode selects the core default; literal 'auto' is invalid.
+    # Mihomo v1.19.33 supports the MIPS stack and TUN congestion-controller.
+    # An omitted/empty dns-mode selects the core default; literal 'auto' is invalid.
     if "dns-mode" in tun and tun["dns-mode"] not in ("", "disabled", "native", "hijack"):
         fail(errors, "tun.dns-mode must be one of: empty string, disabled, native, hijack")
+    if tun.get("congestion-controller") not in ("cubic", "reno", "bbr", "bbr3"):
+        fail(errors, "tun.congestion-controller must be one of: cubic, reno, bbr, bbr3")
 
     expected = {
         "enable": True,
-        "stack": "mixed",
+        "stack": "mips",
+        "congestion-controller": "cubic",
         "auto-route": True,
         "auto-detect-interface": True,
     }
