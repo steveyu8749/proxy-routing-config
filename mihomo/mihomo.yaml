@@ -40,10 +40,10 @@ proxies:                                                  # 手工定义的本�
 # ==============================================================================
 # 定义本地代理入口、核心网络行为、状态持久化和仅本机可访问的控制 API。
 mixed-port: 7893                                          # HTTP(S) + SOCKS5 混合代理入口
-redir-port: 7892                                          # 备用 REDIRECT 透明代理入口，仅 TCP
-tproxy-port: 7894                                         # 备用 TProxy 透明代理入口，可处理 TCP/UDP
+# redir-port: 7892                                          # 备用 REDIRECT 透明代理入口，仅 TCP
+# tproxy-port: 7894                                         # 备用 TProxy 透明代理入口，可处理 TCP/UDP
 mode: rule                                                # 使用规则模式；DIRECT / PROXY 由下方 rules 与策略组决定
-allow-lan: false                                          # 不向局域网其他设备开放本机代理端口
+# allow-lan: false                                          # 不向局域网其他设备开放本机代理端口
 ipv6: false                                               # 全局关闭 IPv6，当前作为兼容性基线
 unified-delay: true                                       # 统一延迟计算方式，减少不同协议测试偏差
 tcp-concurrent: true                                      # 同一目标可并发尝试多个 IP，加快建连
