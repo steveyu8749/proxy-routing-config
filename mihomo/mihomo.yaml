@@ -50,7 +50,7 @@ tcp-concurrent: true                                      # 同一目标可并�
 log-level: warning                                        # 只记录 warning 及以上日志，减少日常噪声
 keep-alive-idle: 600                                      # TCP 连接最多空闲 600 秒后开始发送 Keep Alive 探测
 keep-alive-interval: 15                                   # TCP Keep Alive 探测包间隔 15 秒
-find-process-mode: strict                                 # 进程匹配模式；用于桌面端 PROCESS-NAME 分流
+find-process-mode: strict                                 # 进程匹配模式；用于桌面端/移动端 PROCESS-NAME 分流
 
 profile:                                                  # 需要跨重启保存的运行状态
   store-selected: true                                    # 记住各 select 策略组上次选择
