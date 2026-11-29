@@ -2,7 +2,7 @@
 
 [![Validate proxy routing configs](https://github.com/steveyu8749/proxy-routing-config/actions/workflows/validate.yml/badge.svg)](https://github.com/steveyu8749/proxy-routing-config/actions/workflows/validate.yml)
 
-一套同时面向 **Mihomo** 与 **Shadowrocket（小火箭）** 的个人代理分流配置。当前项目版本为 **V5.2**。
+一套同时面向 **Mihomo** 与 **Shadowrocket（小火箭）** 的个人代理分流配置。当前项目版本为 **V5.3**。
 
 项目不追求把两种客户端机械转换成完全相同的文件，而是共享同一套分流意图：Mihomo 使用 MetaCubeX MRS 和完整的 TUN / DNS / 进程能力；小火箭使用 blackmatrix7 原生规则，并复用本仓库维护的 Direct、ProxyLite、ProxyIP 和 Fake-IP 兼容规则。
 
@@ -106,6 +106,7 @@ ProxyLite 是个人代理补充，不是主分类库。它放在全部专用服�
 ### TUN 与 Sniffer
 
 - TUN 使用 `mips` 栈并接管 UDP/TCP 53；显式设置 `congestion-controller: cubic`，该算法仅在 MIPS 栈生效，且也是 Mihomo 默认值。
+- 本模板只使用 TUN 入站，因此省略未使用的 `redir-port` / `tproxy-port`；`allow-lan` 省略并沿用 Mihomo 默认 `false`，不向局域网开放本机代理端口。
 - 当前配置启用 `strict-route: true`，加强系统路由接管与防泄漏，不改变规则匹配顺序；Windows 虚拟化或多宿主网络仍需按实际环境验证。
 - 当前配置使用 Mihomo v1.19.33 支持的 `dns-mode: hijack`，并保留 UDP/TCP 53 的 `dns-hijack`。校验器允许省略 `dns-mode`，或使用空字符串、`disabled`、`native`、`hijack`；省略表示使用核心默认行为，不要写成字面值 `auto`。
 - Sniffer 只恢复域名，不覆盖原始目标；没有预设 `skip-domain`。只有出现稳定可复现的误嗅探时，才增加最小范围例外。
@@ -174,7 +175,7 @@ Shadowrocket 当前没有正规的「隐藏 VPN 图标」开关。开发者从 v
 
 GitHub Actions 固定使用 Mihomo **v1.19.33** 和 PyYAML 6.0.3，与当前使用的内核版本对齐。含 `dns-mode` 的配置需要 v1.19.33 或支持该参数的更新版本。每次相关改动会执行：
 
-1. Mihomo 仓库策略校验、22 个故障注入测试与 8 个合法配置变体测试；
+1. Mihomo 仓库策略校验、25 个故障注入测试与 11 个合法配置变体测试；
 2. 四份共享规则的 text → MRS 转换；
 3. Mihomo 核心 `-t` 真实配置检查；
 4. Shadowrocket 三份 classical 规则生成；

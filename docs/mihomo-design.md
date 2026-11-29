@@ -2,7 +2,7 @@
 
 ## 目标与优先级
 
-Mihomo V5.2 面向手机与电脑本机运行 Mihomo 的场景。V5.1 的项目层变化集中在修正与补充 Shadowrocket；本文件描述的 Mihomo 流量语义保持不变。设计优先级依次是：
+Mihomo V5.3 面向手机与电脑本机运行 Mihomo 的场景。V5.1 的项目层变化集中在修正与补充 Shadowrocket；本文件描述的 Mihomo 流量语义保持不变。设计优先级依次是：
 
 1. 分流语义正确；
 2. 手机与电脑行为尽量一致；
@@ -24,7 +24,7 @@ Mihomo V5.2 面向手机与电脑本机运行 Mihomo 的场景。V5.1 的项目�
 | 私网 | TUN 路由排除与 `private_ip` 规则双层保护 |
 | 规则数据 | domain / ipcidr text 作为源，Actions 生成 MRS，不配置 GeoData |
 | Adobe | 公共模板默认完全关闭 |
-| 安全边界 | `allow-lan: false`，控制 API 只监听回环地址 |
+| 安全边界 | `allow-lan` 省略并沿用 Mihomo 默认 `false`；控制 API 只监听回环地址 |
 
 ## 流量链路
 
@@ -57,7 +57,9 @@ TUN 作为手机和电脑的共同基线：
 
 `route-exclude-address` 在路由层让本地目标不进入 TUN，`RULE-SET,private_ip,直连,no-resolve` 则在规则层覆盖其他入口或遗漏场景。两者互补，不是重复配置。
 
-`allow-lan: false` 控制其他局域网设备能否访问本机代理端口，与本机能否访问 NAS、路由器、米家设备或 mDNS 不是同一问题。
+`allow-lan` 省略时沿用 Mihomo 默认 `false`；校验器允许省略或显式设置为 `false`，但拒绝 `true`。因此本机混合代理端口不会向局域网开放。该设置与本机能否访问 NAS、路由器、米家设备或 mDNS 不是同一问题。
+
+本模板只使用 TUN 入站，所以省略 `redir-port` 与 `tproxy-port`。它们是可选的透明代理入口：REDIRECT 主要用于 Linux/macOS 且仅处理 TCP；TProxy 用于 Linux，可处理 TCP/UDP。
 
 Clash Verge Rev 等 GUI 客户端可能合并或覆写 TUN / DNS 字段，因此排障时必须查看最终运行配置。
 

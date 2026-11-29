@@ -72,6 +72,11 @@ def add_duplicate_mode(text: str) -> str:
     return text + "\nmode: direct  # regression test: duplicate key\n"
 
 
+def add_top_level_field(text: str, key: str, value: str) -> str:
+    anchor = "mode: rule                                                # 使用规则模式；DIRECT / PROXY 由下方 rules 与策略组决定\n"
+    return replace_once(text, anchor, f"{key}: {value}\n" + anchor)
+
+
 def add_protocol_override(text: str) -> str:
     tls_line = "    TLS:                                                  # TLS ClientHello SNI 嗅探\n"
     replacement = (
@@ -156,6 +161,24 @@ TEST_CASES: list[tuple[str, str, Callable[[str], str], str]] = [
             "RULE-SET,onedrive_domain,🐬 Missing",
         ),
         "unknown target '🐬 Missing'",
+    ),
+    (
+        "LAN proxy access must remain disabled",
+        "mihomo/mihomo.yaml",
+        lambda text: add_top_level_field(text, "allow-lan", "true"),
+        "top-level allow-lan must be False when specified",
+    ),
+    (
+        "invalid optional redirect port",
+        "mihomo/mihomo.yaml",
+        lambda text: add_top_level_field(text, "redir-port", "0"),
+        "redir-port must be an integer TCP/UDP port",
+    ),
+    (
+        "invalid optional TProxy port",
+        "mihomo/mihomo.yaml",
+        lambda text: add_top_level_field(text, "tproxy-port", '"not-a-port"'),
+        "tproxy-port must be an integer TCP/UDP port",
     ),
     (
         "protocol-local destination override",
@@ -320,6 +343,12 @@ def main() -> int:
          lambda text, mode=mode: set_tun_field(text, "dns-mode", mode), None)
         for mode in ('""', "disabled", "native", "hijack")
     ] + [
+        ("explicit LAN proxy access disabled", "mihomo/mihomo.yaml",
+         lambda text: add_top_level_field(text, "allow-lan", "false"), None),
+        ("optional redirect port configured", "mihomo/mihomo.yaml",
+         lambda text: add_top_level_field(text, "redir-port", "7892"), None),
+        ("optional TProxy port configured", "mihomo/mihomo.yaml",
+         lambda text: add_top_level_field(text, "tproxy-port", "7894"), None),
         ("optional DNS mode omitted", "mihomo/mihomo.yaml",
          lambda text: set_tun_field(text, "dns-mode", None), None),
         ("strict-route disabled", "mihomo/mihomo.yaml",

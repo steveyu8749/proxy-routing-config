@@ -1,5 +1,11 @@
 # Changelog
 
+## V5.3
+
+- 校验器适配 TUN-only 配置：`redir-port` 与 `tproxy-port` 改为可选，`mixed-port` 仍为必需；可选端口一旦声明仍校验范围和重复。
+- `allow-lan` 允许省略并沿用 Mihomo 默认 `false`，但显式设置为 `true` 时校验失败；保留不向局域网开放本机代理端口的安全边界。
+- 更新 README、Mihomo 设计说明和回归测试；故障注入测试增至 25 项，合法配置变体增至 11 项。
+
 ## V5.2
 
 - Mihomo TUN 栈从 `mixed` 调整为官方建议的 `mips`；显式固定 `congestion-controller: cubic`。该参数仅对 MIPS 栈生效，CUBIC 与核心默认值保持一致。

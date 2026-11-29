@@ -12,7 +12,7 @@ from yaml.nodes import MappingNode
 from yaml.resolver import BaseResolver
 
 
-TEMPLATE_VERSION = "V5.2"
+TEMPLATE_VERSION = "V5.3"
 PLACEHOLDER_UUID = "00000000-0000-4000-8000-000000000000"
 DEFAULT_PROXY = "🚀 默认代理"
 HARD_DIRECT = "直连"
@@ -20,7 +20,6 @@ FALLBACK_GROUP = "🐟 漏网之鱼"
 APPLE_GROUP = "🍎 Apple"
 
 EXPECTED_TOP_LEVEL_KEYS = {
-    "allow-lan",
     "dns",
     "external-controller",
     "find-process-mode",
@@ -34,16 +33,16 @@ EXPECTED_TOP_LEVEL_KEYS = {
     "proxies",
     "proxy-groups",
     "proxy-providers",
-    "redir-port",
     "rule-anchor",
     "rule-providers",
     "rules",
     "sniffer",
     "tcp-concurrent",
-    "tproxy-port",
     "tun",
     "unified-delay",
 }
+
+OPTIONAL_TOP_LEVEL_KEYS = {"allow-lan", "redir-port", "tproxy-port"}
 
 EXPECTED_SERVICE_GROUPS = {
     FALLBACK_GROUP,
@@ -1050,15 +1049,18 @@ def validate_tun(tun: dict[str, Any], errors: list[str]) -> None:
 
 
 def validate_general(data: dict[str, Any], errors: list[str]) -> None:
-    if set(data) != EXPECTED_TOP_LEVEL_KEYS:
-        for key in sorted(EXPECTED_TOP_LEVEL_KEYS - set(data)):
-            fail(errors, f"missing maintained top-level key: {key}")
-        for key in sorted(set(data) - EXPECTED_TOP_LEVEL_KEYS):
-            fail(errors, f"unexpected top-level key (possible typo): {key}")
+    allowed_keys = EXPECTED_TOP_LEVEL_KEYS | OPTIONAL_TOP_LEVEL_KEYS
+    for key in sorted(EXPECTED_TOP_LEVEL_KEYS - set(data)):
+        fail(errors, f"missing maintained top-level key: {key}")
+    for key in sorted(set(data) - allowed_keys):
+        fail(errors, f"unexpected top-level key (possible typo): {key}")
+
+    # Mihomo defaults allow-lan to false. Omission is safe; an explicit true is not.
+    if "allow-lan" in data and data["allow-lan"] is not False:
+        fail(errors, "top-level allow-lan must be False when specified")
 
     expected = {
         "mode": "rule",
-        "allow-lan": False,
         "ipv6": False,
         "unified-delay": True,
         "tcp-concurrent": True,
@@ -1074,13 +1076,17 @@ def validate_general(data: dict[str, Any], errors: list[str]) -> None:
 
     ports: list[int] = []
     for key in ("mixed-port", "redir-port", "tproxy-port"):
-        value = data.get(key)
+        if key not in data:
+            if key == "mixed-port":
+                fail(errors, "mixed-port must be an integer TCP/UDP port")
+            continue
+        value = data[key]
         if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= 65535:
             fail(errors, f"{key} must be an integer TCP/UDP port")
         else:
             ports.append(value)
     if len(ports) != len(set(ports)):
-        fail(errors, "mixed-port, redir-port and tproxy-port must be distinct")
+        fail(errors, "configured proxy ports must be distinct")
 
     profile = require_mapping(data.get("profile"), "profile", errors)
     if profile != {"store-selected": True, "store-fake-ip": True}:
